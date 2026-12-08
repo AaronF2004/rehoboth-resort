@@ -15,17 +15,38 @@ export default function DinePage() {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-white border border-[#E6DFD3] p-8 space-y-3">
-          <h3 className="font-serif-editorial text-2xl text-[#1B3B2B]">Coastal Non-Veg Specialities</h3>
-          <p className="text-sm text-[#525B56] leading-relaxed">
-            Surmai & Pomfret fry, Malvani chicken curry, kombdi vade, prawns masala, and chilled kokum solkadhi served hot after your beach excursions.
-          </p>
+        <div className="group bg-white border border-[#E6DFD3] overflow-hidden flex flex-col">
+          <div className="h-56 w-full overflow-hidden">
+            <img
+              src="/images/malvani-nonveg.jpg"
+              alt="Coastal Non-Veg Specialities"
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+          <div className="p-8 space-y-3">
+            <h3 className="font-serif-editorial text-2xl text-[#1B3B2B]">Coastal Non-Veg Specialities</h3>
+            <p className="text-sm text-[#525B56] leading-relaxed">
+              Surmai & Pomfret fry, Malvani chicken curry, kombdi vade, prawns masala, and chilled kokum solkadhi served hot after your beach excursions.
+            </p>
+          </div>
         </div>
-        <div className="bg-white border border-[#E6DFD3] p-8 space-y-3">
-          <h3 className="font-serif-editorial text-2xl text-[#1B3B2B]">Wholesome Homestyle Veg</h3>
-          <p className="text-sm text-[#525B56] leading-relaxed">
-            Comforting dal-rice, seasonal Konkan vegetable preparations, chapatis, poha/upma breakfasts, and evening tea on the lawn.
-          </p>
+
+        <div className="group bg-white border border-[#E6DFD3] overflow-hidden flex flex-col">
+          <div className="h-56 w-full overflow-hidden">
+            <img
+              src="/images/malvani-veg.jpg"
+              alt="Wholesome Homestyle Veg"
+              className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+              loading="lazy"
+            />
+          </div>
+          <div className="p-8 space-y-3">
+            <h3 className="font-serif-editorial text-2xl text-[#1B3B2B]">Wholesome Homestyle Veg</h3>
+            <p className="text-sm text-[#525B56] leading-relaxed">
+              Comforting dal-rice, seasonal Konkan vegetable preparations, chapatis, poha/upma breakfasts, and evening tea on the lawn.
+            </p>
+          </div>
         </div>
       </div>
 

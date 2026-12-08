@@ -14,7 +14,7 @@ export default function HeroSection() {
   return (
     <section className="relative min-h-[88vh] flex flex-col justify-between bg-[#1B3B2B] text-[#FAF8F4] overflow-hidden">
       <img
-        src="https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1800&q=80"
+        src="/images/unsplash-img.jpg"
         alt="Rehoboth Resort Malvan Lawn and Evening Lighting"
         className="absolute inset-0 h-full w-full object-cover opacity-55"
       />

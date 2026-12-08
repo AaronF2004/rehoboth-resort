@@ -5,7 +5,7 @@ export default function ExperienceSection() {
     <section className="mx-auto max-w-7xl px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
       <div className="overflow-hidden shadow-lg">
         <img
-          src="https://images.unsplash.com/photo-1540541338287-41700207dee6?auto=format&fit=crop&w=1200&q=80"
+          src="/images/malvan-sunset1.jpg"
           alt="Evening Garden Lawn at Rehoboth Resort"
           className="h-[420px] w-full object-cover"
         />
