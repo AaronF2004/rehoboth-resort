@@ -13,7 +13,13 @@ exports.getAllRooms = async (req, res, next) => {
 
 exports.checkAvailability = async (req, res, next) => {
   try {
-    const { checkIn, checkOut, roomsBooked = 1, extraBeds = 0, reservationType = 'individual' } = req.query;
+    const {
+      checkIn,
+      checkOut,
+      roomsBooked = 1,
+      extraBeds = 0,
+      reservationType = 'individual',
+    } = req.query;
     const availableRooms = await getAvailableRooms(checkIn, checkOut);
 
     const enriched = await Promise.all(
@@ -38,12 +44,53 @@ exports.checkAvailability = async (req, res, next) => {
 
 exports.updateRoom = async (req, res, next) => {
   try {
-    const updates = { ...req.body };
-    if (req.files && req.files.length > 0) {
-      const newUrls = req.files.map((f) => f.path);
-      updates.$push = { images: { $each: newUrls } };
+    const setFields = { ...req.body };
+    const imageUrlInput = setFields.imageUrl;
+    delete setFields.images;
+    delete setFields.imageUrl;
+
+    if (setFields.pricePerNight !== undefined) {
+      setFields.pricePerNight = Number(setFields.pricePerNight);
     }
-    const room = await Room.findByIdAndUpdate(req.params.id, updates, { new: true });
+    if (setFields.weekendPricePerNight !== undefined) {
+      setFields.weekendPricePerNight = Number(setFields.weekendPricePerNight);
+    }
+
+    const newUrls = [];
+
+    if (req.files && req.files.length > 0) {
+      const protocol = req.headers['x-forwarded-proto'] || req.protocol;
+      const host = req.get('host');
+
+      req.files.forEach((f) => {
+        if (f.path && /^https?:\/\//i.test(f.path)) {
+          newUrls.push(f.path);
+        } else if (f.secure_url) {
+          newUrls.push(f.secure_url);
+        } else if (f.filename) {
+          newUrls.push(`${protocol}://${host}/uploads/${f.filename}`);
+        }
+      });
+    }
+
+    if (imageUrlInput && typeof imageUrlInput === 'string' && imageUrlInput.trim()) {
+      imageUrlInput
+        .split(',')
+        .map((u) => u.trim())
+        .filter(Boolean)
+        .forEach((u) => newUrls.push(u));
+    }
+
+    const updateQuery = { $set: setFields };
+    if (newUrls.length > 0) {
+      updateQuery.$push = { images: { $each: newUrls } };
+    }
+
+    const room = await Room.findByIdAndUpdate(req.params.id, updateQuery, { new: true });
+    if (!room) {
+      return res.status(404).json({ success: false, message: 'Room not found.' });
+    }
+
     res.json({ success: true, room });
   } catch (err) {
     next(err);

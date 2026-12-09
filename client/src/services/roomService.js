@@ -12,7 +12,7 @@ export const fetchAvailableRooms = async (params) => {
 
 export const updateRoomDetails = async (roomId, formData) => {
   const { data } = await apiClient.put(`/rooms/${roomId}`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 60000,
   });
   return data.room;
 };
