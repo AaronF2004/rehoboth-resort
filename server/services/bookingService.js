@@ -5,6 +5,8 @@ const { calculateStayFare } = require('./pricingService');
 const { generateBookingCode } = require('../utils/bookingCodeGenerator');
 const { notifyBookingConfirmed, notifyBookingCancelled } = require('./notificationService');
 
+const normalizePhone = (phone = '') => String(phone).replace(/\D/g, '').slice(-10);
+
 const createTemporaryHold = async ({ roomId, roomsBooked, checkIn, checkOut, sessionToken }) => {
   await InventoryHold.deleteMany({ sessionToken });
 
@@ -109,7 +111,7 @@ const finalizeOnlineBooking = async (payload) => {
 };
 
 const findBookingByCode = async (code) => {
-  const booking = await Booking.findOne({ bookingCode: code.toUpperCase() }).populate('room');
+  const booking = await Booking.findOne({ bookingCode: code.trim().toUpperCase() }).populate('room');
   if (!booking) {
     const err = new Error('Booking not found.');
     err.statusCode = 404;
@@ -118,17 +120,29 @@ const findBookingByCode = async (code) => {
   return booking;
 };
 
-const cancelGuestReservation = async ({ bookingCode, guestPhone }) => {
+const cancelGuestReservation = async (payload = {}) => {
+  const rawCode = payload.bookingCode || payload.code || '';
+  const rawPhone = payload.guestPhone || payload.phone || '';
+
+  if (!rawCode.trim() || !rawPhone.trim()) {
+    const err = new Error('Please enter both your Booking ID and registered phone number.');
+    err.statusCode = 400;
+    throw err;
+  }
+
   const booking = await Booking.findOne({
-    bookingCode: bookingCode.toUpperCase(),
-    guestPhone: guestPhone.trim(),
+    bookingCode: rawCode.trim().toUpperCase(),
   }).populate('room');
 
-  if (!booking) {
+  const inputDigits = normalizePhone(rawPhone);
+  const storedDigits = normalizePhone(booking?.guestPhone);
+
+  if (!booking || !inputDigits || inputDigits !== storedDigits) {
     const err = new Error('No matching reservation found for this Booking ID and phone number.');
     err.statusCode = 404;
     throw err;
   }
+
   if (booking.bookingStatus === 'cancelled') {
     const err = new Error('This reservation is already cancelled.');
     err.statusCode = 400;
