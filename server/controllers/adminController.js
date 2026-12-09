@@ -28,6 +28,21 @@ exports.getDashboardOverview = async (req, res, next) => {
       BlockedDate.find().populate('room').sort({ startDate: 1 }),
     ]);
 
+    const activeBlocksToday = blockedDates.filter((block) => {
+      const start = new Date(block.startDate);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(block.endDate);
+      end.setHours(23, 59, 59, 999);
+      return start <= todayEnd && end >= todayStart;
+    });
+
+    const bookedRoomsToday = inHouseBookings.reduce((sum, b) => sum + b.roomsBooked, 0);
+    const blockedRoomsToday = activeBlocksToday.reduce(
+      (sum, block) => sum + (Number(block.unitsBlocked) || 4),
+      0
+    );
+    const inHouseRoomsCount = Math.min(4, bookedRoomsToday + blockedRoomsToday);
+
     const totalRevenue = allBookings
       .filter((b) => b.bookingStatus !== 'cancelled')
       .reduce((sum, b) => sum + b.amountPaid, 0);
@@ -42,7 +57,8 @@ exports.getDashboardOverview = async (req, res, next) => {
       success: true,
       stats: {
         todayArrivalsCount: todayCheckIns.length,
-        inHouseRoomsCount: inHouseBookings.reduce((sum, b) => sum + b.roomsBooked, 0),
+        inHouseRoomsCount,
+        blockedRoomsToday,
         totalRevenue,
         pendingBalances,
       },
@@ -50,6 +66,7 @@ exports.getDashboardOverview = async (req, res, next) => {
       kitchenPrepList,
       bookings: allBookings,
       blockedDates,
+      activeBlocksToday,
     });
   } catch (err) {
     next(err);
