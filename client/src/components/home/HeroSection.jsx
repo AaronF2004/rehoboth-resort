@@ -33,30 +33,34 @@ export default function HeroSection() {
       </div>
 
       {/* Araqila-inspired Individual vs Group Reservation Bar */}
-      <div className="relative z-10 mx-auto w-full max-w-5xl px-4 pb-10">
-        <div className="bg-[#FAF8F4] text-[#1F2421] p-5 sm:p-7 shadow-2xl border-t-4 border-[#C67D3B]">
-          <div className="flex items-center gap-4 mb-5 border-b border-[#E6DFD3] pb-3">
-            <span className="text-xs uppercase tracking-widest text-[#525B56]">Reservation Style:</span>
-            {['individual', 'group'].map((style) => (
-              <button
-                key={style}
-                type="button"
-                onClick={() =>
-                  updateDraft({
-                    reservationType: style,
-                    roomsBooked: style === 'group' ? 4 : 1,
-                    adults: style === 'group' ? 16 : 2,
-                  })
-                }
-                className={`px-4 py-1.5 text-xs uppercase tracking-widest transition ${
-                  bookingDraft.reservationType === style
-                    ? 'bg-[#1B3B2B] text-[#FAF8F4]'
-                    : 'bg-[#F2EDE4] text-[#1F2421] hover:bg-[#E6DFD3]'
-                }`}
-              >
-                {style === 'individual' ? 'Individual / Family' : 'Group Buyout (Up to 20+)'}
-              </button>
-            ))}
+      <div className="relative z-10 mx-auto w-full max-w-5xl px-3 sm:px-4 pb-10">
+        <div className="bg-[#FAF8F4] text-[#1F2421] p-4 sm:p-7 shadow-2xl border-t-4 border-[#C67D3B] overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 mb-5 border-b border-[#E6DFD3] pb-4 sm:pb-3">
+            <span className="text-[11px] sm:text-xs uppercase tracking-widest text-[#525B56] shrink-0">
+              Reservation Style:
+            </span>
+            <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+              {['individual', 'group'].map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  onClick={() =>
+                    updateDraft({
+                      reservationType: style,
+                      roomsBooked: style === 'group' ? 4 : 1,
+                      adults: style === 'group' ? 16 : 2,
+                    })
+                  }
+                  className={`px-2 sm:px-4 py-2 sm:py-1.5 text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-center leading-tight transition ${
+                    bookingDraft.reservationType === style
+                      ? 'bg-[#1B3B2B] text-[#FAF8F4]'
+                      : 'bg-[#F2EDE4] text-[#1F2421] hover:bg-[#E6DFD3]'
+                  }`}
+                >
+                  {style === 'individual' ? 'Individual / Family' : 'Group Buyout (Up to 20+)'}
+                </button>
+              ))}
+            </div>
           </div>
 
           <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
