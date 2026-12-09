@@ -23,15 +23,19 @@ export default function AdminDashboardPage() {
 
   return (
     <AdminLayout>
-      <div className="space-y-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="space-y-6 md:space-y-8">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="font-serif-editorial text-4xl text-[#1B3B2B]">Daily Operations</h1>
-            <p className="text-xs text-[#525B56]">Rehoboth Resort Front Desk & Malvani Kitchen Prep</p>
+            <h1 className="font-serif-editorial text-2xl sm:text-3xl md:text-4xl text-[#1B3B2B]">
+              Daily Operations
+            </h1>
+            <p className="text-xs text-[#525B56] mt-0.5">
+              Rehoboth Resort Front Desk & Malvani Kitchen Prep
+            </p>
           </div>
           <button
             onClick={() => setShowWalkIn(true)}
-            className="bg-[#C67D3B] text-white px-5 py-2.5 text-xs uppercase tracking-widest font-semibold"
+            className="w-full sm:w-auto bg-[#C67D3B] hover:bg-[#b56f30] transition-colors text-white px-5 py-3 sm:py-2.5 text-xs uppercase tracking-widest font-semibold text-center"
           >
             + Log Phone / Walk-In Booking
           </button>
@@ -39,7 +43,7 @@ export default function AdminDashboardPage() {
 
         <KpiSummaryCards stats={data?.stats} />
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8">
           <FrontDeskBoard arrivals={data?.todayCheckIns} onRefresh={loadData} />
           <KitchenPrepSheet prepList={data?.kitchenPrepList} />
         </div>
