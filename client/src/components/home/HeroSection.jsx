@@ -6,8 +6,28 @@ export default function HeroSection() {
   const navigate = useNavigate();
   const { bookingDraft, updateDraft } = useBooking();
 
+  const handleAdultsChange = (e) => {
+    const raw = e.target.value;
+    if (raw === '') {
+      updateDraft({ adults: '' });
+      return;
+    }
+    const cleaned = raw.replace(/^0+(?=\d)/, '');
+    const parsed = Math.min(24, Math.max(1, Number(cleaned)));
+    updateDraft({ adults: Number.isNaN(parsed) ? '' : parsed });
+  };
+
+  const handleAdultsBlur = () => {
+    if (bookingDraft.adults === '' || Number(bookingDraft.adults) < 1) {
+      updateDraft({ adults: 1 });
+    }
+  };
+
   const handleSearch = (e) => {
     e.preventDefault();
+    if (bookingDraft.adults === '' || Number(bookingDraft.adults) < 1) {
+      updateDraft({ adults: 1 });
+    }
     navigate('/stay');
   };
 
@@ -126,7 +146,8 @@ export default function HeroSection() {
                 min={1}
                 max={24}
                 value={bookingDraft.adults}
-                onChange={(e) => updateDraft({ adults: Number(e.target.value) })}
+                onChange={handleAdultsChange}
+                onBlur={handleAdultsBlur}
                 className="w-full h-[42px] border border-[#D5CEC2] bg-white px-2.5 text-sm text-center focus:border-[#1B3B2B] outline-none"
               />
             </div>

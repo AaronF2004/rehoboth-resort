@@ -1,14 +1,27 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { useAvailability } from '../../hooks/useAvailability';
+import { getSessionToken } from '../../utils/formatters';
 import ReservationStyleBar from '../../components/booking/ReservationStyleBar';
 import RoomSelectionCard from '../../components/booking/RoomSelectionCard';
 import PageLoader from '../../components/common/PageLoader';
+
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
 
 export default function StayRoomsPage() {
   const navigate = useNavigate();
   const { bookingDraft, updateDraft } = useBooking();
   const { rooms, loading, error } = useAvailability(bookingDraft);
+
+  useEffect(() => {
+    const sessionToken = getSessionToken();
+    fetch(`${API_BASE}/bookings/release-hold`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ sessionToken }),
+    }).catch(() => {});
+  }, []);
 
   const handleSelectRoom = (room) => {
     updateDraft({ selectedRoom: room });

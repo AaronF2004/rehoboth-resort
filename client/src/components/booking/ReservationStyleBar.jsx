@@ -4,6 +4,40 @@ import { getTodayInputDate } from '../../utils/dateHelpers';
 export default function ReservationStyleBar() {
   const { bookingDraft, updateDraft } = useBooking();
 
+  const handleAdultsChange = (e) => {
+    const raw = e.target.value;
+    if (raw === '') {
+      updateDraft({ adults: '' });
+      return;
+    }
+    const cleaned = raw.replace(/^0+(?=\d)/, '');
+    const parsed = Math.min(24, Math.max(1, Number(cleaned)));
+    updateDraft({ adults: Number.isNaN(parsed) ? '' : parsed });
+  };
+
+  const handleAdultsBlur = () => {
+    if (bookingDraft.adults === '' || Number(bookingDraft.adults) < 1) {
+      updateDraft({ adults: 1 });
+    }
+  };
+
+  const handleExtraBedsChange = (e) => {
+    const raw = e.target.value;
+    if (raw === '') {
+      updateDraft({ extraBeds: '' });
+      return;
+    }
+    const cleaned = raw.replace(/^0+(?=\d)/, '');
+    const parsed = Math.min(8, Math.max(0, Number(cleaned)));
+    updateDraft({ extraBeds: Number.isNaN(parsed) ? '' : parsed });
+  };
+
+  const handleExtraBedsBlur = () => {
+    if (bookingDraft.extraBeds === '' || Number(bookingDraft.extraBeds) < 0) {
+      updateDraft({ extraBeds: 0 });
+    }
+  };
+
   return (
     <div className="bg-[#FAF8F4] text-[#1F2421] border border-[#E6DFD3] border-t-4 border-t-[#C67D3B] p-5 sm:p-7 shadow-md overflow-hidden">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-[#E6DFD3]">
@@ -99,7 +133,8 @@ export default function ReservationStyleBar() {
             min={1}
             max={24}
             value={bookingDraft.adults}
-            onChange={(e) => updateDraft({ adults: Number(e.target.value) })}
+            onChange={handleAdultsChange}
+            onBlur={handleAdultsBlur}
             className="w-full h-[42px] border border-[#D5CEC2] bg-white px-3 text-sm focus:border-[#1B3B2B] outline-none"
           />
         </div>
@@ -113,7 +148,8 @@ export default function ReservationStyleBar() {
             min={0}
             max={8}
             value={bookingDraft.extraBeds}
-            onChange={(e) => updateDraft({ extraBeds: Number(e.target.value) })}
+            onChange={handleExtraBedsChange}
+            onBlur={handleExtraBedsBlur}
             className="w-full h-[42px] border border-[#D5CEC2] bg-white px-3 text-sm focus:border-[#1B3B2B] outline-none"
           />
         </div>
