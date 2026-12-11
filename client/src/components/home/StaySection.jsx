@@ -7,7 +7,7 @@ export default function StaySection() {
         <div className="overflow-hidden shadow-lg">
           <img
             src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80"
-            alt="Spacious Deluxe AC Room at Rehoboth Resort"
+            alt="Spacious Deluxe Garden-View Room at Rehoboth Resort"
             className="h-[440px] w-full object-cover hover:scale-105 transition duration-700"
           />
         </div>
@@ -17,11 +17,11 @@ export default function StaySection() {
             Generous Space in the Embrace of Nature
           </h2>
           <p className="mt-5 text-[#525B56] leading-relaxed">
-            Our four expansive, air-conditioned family rooms are thoughtfully laid out for restful coastal nights. Book an individual room for a quiet getaway, or reserve all four rooms together to host groups of 20+ guests with private access to our landscaped lawn.
+            Our four expansive garden-view family rooms—available as <strong>2 Deluxe AC Rooms (₹3,300/night)</strong> and <strong>2 Deluxe Non-AC Rooms (₹2,800/night)</strong>—are thoughtfully laid out for restful coastal nights. Book an individual room for a quiet getaway, or reserve multiple rooms together for family and group stays with private access to our landscaped lawn.
           </p>
           <ul className="mt-6 grid grid-cols-2 gap-3 text-sm text-[#1F2421]">
-            <li>• Spacious AC Family Rooms</li>
-            <li>• Group Buyouts (20+ Guests)</li>
+            <li>• 2 Deluxe AC Rooms (₹3,300)</li>
+            <li>• 2 Deluxe Non-AC Rooms (₹2,800)</li>
             <li>• Extra Mattress Flexibility</li>
             <li>• On-Site Private Parking</li>
           </ul>

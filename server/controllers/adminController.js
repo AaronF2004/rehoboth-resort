@@ -5,6 +5,7 @@ const SeasonalRate = require('../models/SeasonalRate');
 const AuditLog = require('../models/AuditLog');
 const { generateBookingCode } = require('../utils/bookingCodeGenerator');
 const { calculateStayFare } = require('../services/pricingService');
+const { getAvailableRooms } = require('../services/availabilityService');
 const { notifyBookingConfirmed, notifyBookingCancelled } = require('../services/notificationService');
 
 exports.getDashboardOverview = async (req, res, next) => {
@@ -22,7 +23,7 @@ exports.getDashboardOverview = async (req, res, next) => {
       Booking.find({
         bookingStatus: { $in: ['confirmed', 'checked-in'] },
         checkIn: { $lte: todayEnd },
-        checkOut: { $gte: todayStart },
+        checkOut: { $gt: todayStart },
       }).populate('room'),
       Booking.find().populate('room').sort({ createdAt: -1 }).limit(100),
       BlockedDate.find().populate('room').sort({ startDate: 1 }),
@@ -33,7 +34,7 @@ exports.getDashboardOverview = async (req, res, next) => {
       start.setHours(0, 0, 0, 0);
       const end = new Date(block.endDate);
       end.setHours(23, 59, 59, 999);
-      return start <= todayEnd && end >= todayStart;
+      return start <= todayEnd && end > todayStart;
     });
 
     const bookedRoomsToday = inHouseBookings.reduce((sum, b) => sum + b.roomsBooked, 0);
@@ -92,8 +93,16 @@ exports.createWalkInBooking = async (req, res, next) => {
       customTotalAmount,
     } = req.body;
 
-    const room = await Room.findById(roomId);
+    const availableList = await getAvailableRooms(checkIn, checkOut);
+    const room = availableList.find((r) => r._id.toString() === roomId);
     if (!room) return res.status(404).json({ success: false, message: 'Room type not found' });
+
+    if (room.availableUnits < Number(roomsBooked)) {
+      return res.status(409).json({
+        success: false,
+        message: `Only ${room.availableUnits} room(s) available across Rehoboth Resort for these dates.`,
+      });
+    }
 
     const fare = await calculateStayFare({
       room,

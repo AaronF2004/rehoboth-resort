@@ -8,7 +8,7 @@ export default function StoryIntro() {
         Where Unhurried Coastal Living Meets Warm Konkan Hospitality
       </h2>
       <p className="mt-6 text-base text-[#525B56] leading-relaxed">
-        Tucked conveniently along Malvan’s Main Road yet wrapped in a tranquil garden lawn that glows softly after dusk, Rehoboth Resort is built for travelers who value space, cleanliness, and genuine care. Whether you are a family exploring Sindhudurg Fort or a group of twenty gathering for a coastal reunion, every stay feels like coming home.
+        Tucked conveniently along Malvan’s Main Road yet wrapped in a tranquil garden lawn that glows softly after dusk, Rehoboth Resort is built for travelers who value space, cleanliness, and genuine care. With four spacious garden-view rooms in AC and Non-AC options, every family getaway or group gathering feels like coming home.
       </p>
       <div className="mt-8">
         <Link

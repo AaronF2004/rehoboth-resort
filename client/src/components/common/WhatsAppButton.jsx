@@ -4,8 +4,12 @@ import { useBooking } from '../../context/BookingContext';
 
 export default function WhatsAppButton() {
   const { bookingDraft } = useBooking();
+  const roomLabel = bookingDraft.selectedRoom?.name
+    ? ` (${bookingDraft.selectedRoom.name})`
+    : ' (AC / Non-AC)';
+
   const msg = encodeURIComponent(
-    `Namaste Rehoboth Resort! I'd like to inquire about a ${bookingDraft.reservationType} stay from ${bookingDraft.checkIn} to ${bookingDraft.checkOut} for ${bookingDraft.adults} adults.`
+    `Namaste Rehoboth Resort! I'd like to inquire about ${bookingDraft.roomsBooked} room(s)${roomLabel} from ${bookingDraft.checkIn} to ${bookingDraft.checkOut} for ${bookingDraft.adults} adults.`
   );
 
   return (

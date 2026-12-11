@@ -1,6 +1,13 @@
 const SeasonalRate = require('../models/SeasonalRate');
 
-const calculateStayFare = async ({ room, checkInStr, checkOutStr, roomsBooked = 1, extraBeds = 0, reservationType = 'individual' }) => {
+const calculateStayFare = async ({
+  room,
+  checkInStr,
+  checkOutStr,
+  roomsBooked = 1,
+  extraBeds = 0,
+  reservationType = 'individual',
+}) => {
   const checkIn = new Date(checkInStr);
   const checkOut = new Date(checkOutStr);
   const nights = Math.max(1, Math.ceil((checkOut - checkIn) / (1000 * 60 * 60 * 24)));
@@ -30,7 +37,8 @@ const calculateStayFare = async ({ room, checkInStr, checkOutStr, roomsBooked = 
   }
 
   const extraBedTotal = extraBeds * (room.extraBedPrice || 500) * nights;
-  const groupDiscount = reservationType === 'group' && roomsBooked >= 3 ? Math.round(roomSubtotal * 0.08) : 0;
+  const groupDiscount =
+    reservationType === 'group' && Number(roomsBooked) >= 2 ? Math.round(roomSubtotal * 0.08) : 0;
   const totalAmount = roomSubtotal + extraBedTotal - groupDiscount;
 
   return {

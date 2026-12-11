@@ -28,44 +28,52 @@ export default function HeroSection() {
           Discover Tranquility in a Serene Konkan Retreat
         </h1>
         <p className="mx-auto mt-6 max-w-2xl text-sm sm:text-base text-[#FAF8F4]/90 leading-relaxed">
-          Nestled on Main Road near Chivla Beach and Sindhudurg Fort—spacious AC rooms for families and groups up to 20+ guests, illuminated garden evenings, and home-cooked Malvani feasts.
+          Nestled on Main Road near Chivla Beach and Sindhudurg Fort—spacious AC and Non-AC rooms for families and groups, illuminated garden evenings, and home-cooked Malvani feasts.
         </p>
       </div>
 
-      {/* Araqila-inspired Individual vs Group Reservation Bar */}
+      {/* Unified Reservation Bar */}
       <div className="relative z-10 mx-auto w-full max-w-5xl px-3 sm:px-4 pb-10">
-        <div className="bg-[#FAF8F4] text-[#1F2421] p-4 sm:p-7 shadow-2xl border-t-4 border-[#C67D3B] overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 mb-5 border-b border-[#E6DFD3] pb-4 sm:pb-3">
-            <span className="text-[11px] sm:text-xs uppercase tracking-widest text-[#525B56] shrink-0">
-              Reservation Style:
-            </span>
-            <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
-              {['individual', 'group'].map((style) => (
-                <button
-                  key={style}
-                  type="button"
-                  onClick={() =>
-                    updateDraft({
-                      reservationType: style,
-                      roomsBooked: style === 'group' ? 4 : 1,
-                      adults: style === 'group' ? 16 : 2,
-                    })
-                  }
-                  className={`px-2 sm:px-4 py-2 sm:py-1.5 text-[10px] sm:text-xs uppercase tracking-wider sm:tracking-widest text-center leading-tight transition ${
-                    bookingDraft.reservationType === style
-                      ? 'bg-[#1B3B2B] text-[#FAF8F4]'
-                      : 'bg-[#F2EDE4] text-[#1F2421] hover:bg-[#E6DFD3]'
-                  }`}
-                >
-                  {style === 'individual' ? 'Individual / Family' : 'Group Buyout (Up to 20+)'}
-                </button>
-              ))}
+        <div className="bg-[#FAF8F4] text-[#1F2421] p-5 sm:p-7 shadow-2xl border-t-4 border-[#C67D3B] overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5 border-b border-[#E6DFD3] pb-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4 w-full sm:w-auto">
+              <span className="text-[11px] sm:text-xs uppercase tracking-widest text-[#525B56] font-medium shrink-0">
+                Reservation Style:
+              </span>
+              <div className="grid grid-cols-2 sm:flex gap-2 w-full sm:w-auto">
+                {[
+                  { id: 'individual', label: 'Individual / Family' },
+                  { id: 'group', label: 'Group Stay (2 Rooms)' },
+                ].map((style) => (
+                  <button
+                    key={style.id}
+                    type="button"
+                    onClick={() =>
+                      updateDraft({
+                        reservationType: style.id,
+                        roomsBooked: style.id === 'group' ? 2 : 1,
+                        adults: style.id === 'group' ? 8 : 2,
+                      })
+                    }
+                    className={`px-3 sm:px-4 py-2 text-[11px] sm:text-xs uppercase tracking-wider font-medium text-center leading-tight transition ${
+                      bookingDraft.reservationType === style.id
+                        ? 'bg-[#1B3B2B] text-[#FAF8F4] shadow-sm'
+                        : 'bg-[#F2EDE4] text-[#1F2421] hover:bg-[#E6DFD3]'
+                    }`}
+                  >
+                    {style.label}
+                  </button>
+                ))}
+              </div>
             </div>
+            <span className="hidden md:inline-block text-[11px] uppercase tracking-wider text-[#525B56]">
+              2 AC Rooms • 2 Non-AC Rooms
+            </span>
           </div>
 
-          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
-            <div>
-              <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1">
+          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
+            <div className="sm:col-span-3">
+              <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1.5">
                 Check-In (11:00 AM) *
               </label>
               <input
@@ -74,12 +82,12 @@ export default function HeroSection() {
                 min={getTodayInputDate()}
                 value={bookingDraft.checkIn}
                 onChange={(e) => updateDraft({ checkIn: e.target.value })}
-                className="w-full border border-[#D5CEC2] bg-white px-3 py-2.5 text-sm focus:border-[#1B3B2B] outline-none"
+                className="w-full h-[42px] border border-[#D5CEC2] bg-white px-3 text-sm focus:border-[#1B3B2B] outline-none"
               />
             </div>
 
-            <div>
-              <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1">
+            <div className="sm:col-span-3">
+              <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1.5">
                 Check-Out (10:00 AM) *
               </label>
               <input
@@ -88,42 +96,49 @@ export default function HeroSection() {
                 min={bookingDraft.checkIn}
                 value={bookingDraft.checkOut}
                 onChange={(e) => updateDraft({ checkOut: e.target.value })}
-                className="w-full border border-[#D5CEC2] bg-white px-3 py-2.5 text-sm focus:border-[#1B3B2B] outline-none"
+                className="w-full h-[42px] border border-[#D5CEC2] bg-white px-3 text-sm focus:border-[#1B3B2B] outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1">Rooms</label>
-                <select
-                  value={bookingDraft.roomsBooked}
-                  onChange={(e) => updateDraft({ roomsBooked: Number(e.target.value) })}
-                  className="w-full border border-[#D5CEC2] bg-white px-2.5 py-2.5 text-sm"
-                >
-                  {[1, 2, 3, 4].map((n) => (
-                    <option key={n} value={n}>{n} {n === 4 ? '(Full Resort)' : 'Room'}</option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1">Adults</label>
-                <input
-                  type="number"
-                  min={1}
-                  max={24}
-                  value={bookingDraft.adults}
-                  onChange={(e) => updateDraft({ adults: Number(e.target.value) })}
-                  className="w-full border border-[#D5CEC2] bg-white px-2.5 py-2.5 text-sm"
-                />
-              </div>
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1.5">
+                Rooms
+              </label>
+              <select
+                value={bookingDraft.roomsBooked > 2 ? 2 : bookingDraft.roomsBooked}
+                onChange={(e) => updateDraft({ roomsBooked: Number(e.target.value) })}
+                className="w-full h-[42px] border border-[#D5CEC2] bg-white px-3 text-sm focus:border-[#1B3B2B] outline-none"
+              >
+                {[1, 2].map((n) => (
+                  <option key={n} value={n}>
+                    {n} {n === 2 ? 'Rooms (Both)' : 'Room'}
+                  </option>
+                ))}
+              </select>
             </div>
 
-            <button
-              type="submit"
-              className="w-full bg-[#C67D3B] py-3 text-xs uppercase tracking-[0.2em] font-semibold text-white hover:bg-[#1B3B2B] transition"
-            >
-              Check Availability
-            </button>
+            <div className="sm:col-span-1">
+              <label className="block text-[11px] uppercase tracking-wider text-[#525B56] mb-1.5">
+                Adults
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={24}
+                value={bookingDraft.adults}
+                onChange={(e) => updateDraft({ adults: Number(e.target.value) })}
+                className="w-full h-[42px] border border-[#D5CEC2] bg-white px-2.5 text-sm text-center focus:border-[#1B3B2B] outline-none"
+              />
+            </div>
+
+            <div className="sm:col-span-3">
+              <button
+                type="submit"
+                className="w-full h-[42px] bg-[#C67D3B] text-xs uppercase tracking-[0.18em] font-semibold text-white hover:bg-[#1B3B2B] transition"
+              >
+                Check Availability
+              </button>
+            </div>
           </form>
         </div>
       </div>

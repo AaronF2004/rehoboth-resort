@@ -8,9 +8,11 @@ const { notifyBookingConfirmed, notifyBookingCancelled } = require('./notificati
 const normalizePhone = (phone = '') => String(phone).replace(/\D/g, '').slice(-10);
 
 const createTemporaryHold = async ({ roomId, roomsBooked, checkIn, checkOut, sessionToken }) => {
-  await InventoryHold.deleteMany({ sessionToken });
+  if (sessionToken) {
+    await InventoryHold.deleteMany({ sessionToken });
+  }
 
-  const availableList = await getAvailableRooms(checkIn, checkOut);
+  const availableList = await getAvailableRooms(checkIn, checkOut, sessionToken);
   const target = availableList.find((r) => r._id.toString() === roomId);
 
   if (!target || target.availableUnits < roomsBooked) {
@@ -26,6 +28,11 @@ const createTemporaryHold = async ({ roomId, roomsBooked, checkIn, checkOut, ses
     checkOut: new Date(checkOut),
     sessionToken,
   });
+};
+
+const releaseTemporaryHold = async (sessionToken) => {
+  if (!sessionToken) return;
+  await InventoryHold.deleteMany({ sessionToken });
 };
 
 const finalizeOnlineBooking = async (payload) => {
@@ -59,7 +66,7 @@ const finalizeOnlineBooking = async (payload) => {
     await InventoryHold.deleteMany({ sessionToken });
   }
 
-  const availableList = await getAvailableRooms(checkIn, checkOut);
+  const availableList = await getAvailableRooms(checkIn, checkOut, sessionToken);
   const room = availableList.find((r) => r._id.toString() === roomId);
 
   if (!room || room.availableUnits < roomsBooked) {
@@ -158,6 +165,7 @@ const cancelGuestReservation = async (payload = {}) => {
 
 module.exports = {
   createTemporaryHold,
+  releaseTemporaryHold,
   finalizeOnlineBooking,
   findBookingByCode,
   cancelGuestReservation,

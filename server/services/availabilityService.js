@@ -3,7 +3,9 @@ const Booking = require('../models/Booking');
 const BlockedDate = require('../models/BlockedDate');
 const InventoryHold = require('../models/InventoryHold');
 
-const getAvailableRooms = async (checkInStr, checkOutStr) => {
+const TOTAL_RESORT_ROOMS = 4;
+
+const getAvailableRooms = async (checkInStr, checkOutStr, excludeSessionToken = null) => {
   const checkIn = new Date(checkInStr);
   const checkOut = new Date(checkOutStr);
 
@@ -11,41 +13,74 @@ const getAvailableRooms = async (checkInStr, checkOutStr) => {
     throw new Error('Valid compulsory check-in and check-out dates are required.');
   }
 
-  const rooms = await Room.find({ isActive: true });
-  const results = [];
+  const holdFilter = {
+    expiresAt: { $gt: new Date() },
+    checkIn: { $lt: checkOut },
+    checkOut: { $gt: checkIn },
+  };
+  if (excludeSessionToken) {
+    holdFilter.sessionToken = { $ne: excludeSessionToken };
+  }
 
-  for (const room of rooms) {
-    const overlappingBookings = await Booking.find({
-      room: room._id,
+  const [rooms, overlappingBookings, activeHolds, blocks] = await Promise.all([
+    Room.find({ isActive: true }).sort({ pricePerNight: -1, createdAt: 1 }),
+    Booking.find({
       bookingStatus: { $in: ['confirmed', 'checked-in'] },
       checkIn: { $lt: checkOut },
       checkOut: { $gt: checkIn },
-    });
-
-    const bookedUnits = overlappingBookings.reduce((sum, b) => sum + b.roomsBooked, 0);
-
-    const activeHolds = await InventoryHold.find({
-      room: room._id,
-      expiresAt: { $gt: new Date() },
-      checkIn: { $lt: checkOut },
-      checkOut: { $gt: checkIn },
-    });
-    const heldUnits = activeHolds.reduce((sum, h) => sum + h.roomsHeld, 0);
-
-    const blocks = await BlockedDate.find({
-      $or: [{ room: room._id }, { room: null }],
+    }),
+    InventoryHold.find(holdFilter),
+    BlockedDate.find({
       startDate: { $lt: checkOut },
       endDate: { $gt: checkIn },
-    });
-    const blockedUnits = blocks.reduce((sum, blk) => sum + blk.unitsBlocked, 0);
+    }),
+  ]);
 
-    const availableUnits = Math.max(0, room.totalUnits - bookedUnits - heldUnits - blockedUnits);
+  const totalBookedAllRooms = overlappingBookings.reduce((sum, b) => sum + b.roomsBooked, 0);
+  const totalHeldAllRooms = activeHolds.reduce((sum, h) => sum + h.roomsHeld, 0);
+  const globalBlockedUnits = blocks
+    .filter((blk) => !blk.room)
+    .reduce((sum, blk) => sum + (Number(blk.unitsBlocked) || TOTAL_RESORT_ROOMS), 0);
+  const categoryBlockedUnits = blocks
+    .filter((blk) => blk.room)
+    .reduce((sum, blk) => sum + (Number(blk.unitsBlocked) || 0), 0);
 
-    results.push({
+  const resortRemainingPool = Math.max(
+    0,
+    TOTAL_RESORT_ROOMS -
+      totalBookedAllRooms -
+      totalHeldAllRooms -
+      globalBlockedUnits -
+      categoryBlockedUnits
+  );
+
+  const results = rooms.map((room) => {
+    const roomIdStr = room._id.toString();
+
+    const bookedUnits = overlappingBookings
+      .filter((b) => b.room?.toString() === roomIdStr)
+      .reduce((sum, b) => sum + b.roomsBooked, 0);
+
+    const heldUnits = activeHolds
+      .filter((h) => h.room?.toString() === roomIdStr)
+      .reduce((sum, h) => sum + h.roomsHeld, 0);
+
+    const specificBlockedUnits = blocks
+      .filter((blk) => blk.room?.toString() === roomIdStr)
+      .reduce((sum, blk) => sum + (Number(blk.unitsBlocked) || 0), 0);
+
+    const categoryAvailable = Math.max(
+      0,
+      room.totalUnits - bookedUnits - heldUnits - specificBlockedUnits - globalBlockedUnits
+    );
+
+    const availableUnits = Math.min(categoryAvailable, resortRemainingPool);
+
+    return {
       ...room.toObject(),
       availableUnits,
-    });
-  }
+    };
+  });
 
   return results;
 };

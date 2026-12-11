@@ -73,6 +73,10 @@ export default function ManageBookingPage() {
       {booking && (
         <div className="bg-white border border-[#E6DFD3] p-6 space-y-3 text-sm">
           <p><strong>Guest:</strong> {booking.guestName}</p>
+          <p>
+            <strong>Accommodation:</strong>{' '}
+            {booking.room?.name || 'Deluxe Garden-View Room'} ({booking.roomsBooked} Room{booking.roomsBooked > 1 ? 's' : ''})
+          </p>
           <p className={booking.bookingStatus === 'cancelled' ? 'text-red-600 font-semibold' : ''}>
             <strong>Dates:</strong> {formatReadableDate(booking.checkIn)} to {formatReadableDate(booking.checkOut)} ({booking.bookingStatus.toUpperCase()})
           </p>

@@ -2,7 +2,13 @@ import { formatINR } from '../../utils/priceCalculator';
 import { formatReadableDate } from '../../utils/dateHelpers';
 
 export default function FareBreakdownCard({ draft, room, payFull }) {
-  const fare = room?.fare || { nights: 1, roomSubtotal: room?.pricePerNight || 0, extraBedTotal: 0, groupDiscount: 0, totalAmount: room?.pricePerNight || 0 };
+  const fare = room?.fare || {
+    nights: 1,
+    roomSubtotal: room?.pricePerNight || 0,
+    extraBedTotal: 0,
+    groupDiscount: 0,
+    totalAmount: room?.pricePerNight || 0,
+  };
   const payableNow = payFull ? fare.totalAmount : Math.round(fare.totalAmount * 0.4);
 
   return (
@@ -11,7 +17,7 @@ export default function FareBreakdownCard({ draft, room, payFull }) {
       <div className="text-sm space-y-2 border-b border-[#D5CEC2] pb-4">
         <p className="flex justify-between">
           <span className="text-[#525B56]">Room Type</span>
-          <span className="font-medium">{room?.name}</span>
+          <span className="font-medium text-right">{room?.name}</span>
         </p>
         <p className="flex justify-between">
           <span className="text-[#525B56]">Check-In (11:00 AM)</span>
@@ -23,13 +29,17 @@ export default function FareBreakdownCard({ draft, room, payFull }) {
         </p>
         <p className="flex justify-between">
           <span className="text-[#525B56]">Units & Guests</span>
-          <span>{draft.roomsBooked} Room(s) • {draft.adults} Adults</span>
+          <span>
+            {draft.roomsBooked} Room(s) • {draft.adults} Adults
+          </span>
         </p>
       </div>
 
       <div className="text-sm space-y-2 border-b border-[#D5CEC2] pb-4">
         <p className="flex justify-between">
-          <span>Room Tariff ({fare.nights} Nights)</span>
+          <span>
+            Room Tariff ({fare.nights} {fare.nights === 1 ? 'Night' : 'Nights'})
+          </span>
           <span>{formatINR(fare.roomSubtotal)}</span>
         </p>
         {fare.extraBedTotal > 0 && (
@@ -40,7 +50,7 @@ export default function FareBreakdownCard({ draft, room, payFull }) {
         )}
         {fare.groupDiscount > 0 && (
           <p className="flex justify-between text-[#1B3B2B]">
-            <span>Group Buyout Privilege</span>
+            <span>Group Stay Privilege (8% Off)</span>
             <span>-{formatINR(fare.groupDiscount)}</span>
           </p>
         )}

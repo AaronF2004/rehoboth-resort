@@ -1,5 +1,6 @@
 const {
   createTemporaryHold,
+  releaseTemporaryHold,
   finalizeOnlineBooking,
   findBookingByCode,
   cancelGuestReservation,
@@ -9,6 +10,15 @@ exports.holdInventory = async (req, res, next) => {
   try {
     const hold = await createTemporaryHold(req.body);
     res.json({ success: true, holdId: hold._id, expiresAt: hold.expiresAt });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.releaseHold = async (req, res, next) => {
+  try {
+    await releaseTemporaryHold(req.body?.sessionToken);
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }

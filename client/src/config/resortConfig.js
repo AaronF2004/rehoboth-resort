@@ -14,4 +14,8 @@ export const RESORT_CONFIG = {
   googleMapsUrl: 'https://maps.app.goo.gl/589xjg1VmYwxbCnt9?g_st=ac',
   maxGroupCapacity: 24,
   totalRooms: 4,
+  acRooms: 2,
+  nonAcRooms: 2,
+  acTariff: 3300,
+  nonAcTariff: 2800,
 };

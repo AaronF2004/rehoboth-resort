@@ -10,7 +10,7 @@ export default function Footer() {
           <h3 className="font-serif-editorial text-3xl tracking-wider text-[#FAF8F4]">REHOBOTH RESORT</h3>
           <p className="mt-2 text-xs uppercase tracking-[0.25em] text-[#D99B43]">Malvan • Sindhudurg</p>
           <p className="mt-4 text-sm text-[#FAF8F4]/80 leading-relaxed">
-            A serene coastal haven on Main Road, Malvan—offering spacious AC stays for families and groups, lush garden evenings, and authentic homemade Malvani hospitality.
+            A serene coastal haven on Main Road, Malvan—offering spacious AC and Non-AC stays for families and groups, lush garden evenings, and authentic homemade Malvani hospitality.
           </p>
         </div>
 

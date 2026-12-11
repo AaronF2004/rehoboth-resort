@@ -8,6 +8,21 @@ export default function BookingsDataTable({ bookings = [], onRefresh }) {
     onRefresh();
   };
 
+  const getRoomBadge = (roomName = '') => {
+    const isNonAc = /non-ac/i.test(roomName);
+    return (
+      <span
+        className={`inline-block mt-1 px-2 py-0.5 text-[10px] uppercase tracking-wider font-semibold ${
+          isNonAc
+            ? 'bg-[#F2EDE4] text-[#525B56] border border-[#D5CEC2]'
+            : 'bg-[#1B3B2B]/10 text-[#1B3B2B]'
+        }`}
+      >
+        {isNonAc ? 'Non-AC Room' : 'AC Room'}
+      </span>
+    );
+  };
+
   return (
     <div className="bg-white border border-[#E6DFD3] overflow-x-auto">
       <table className="w-full text-left text-sm">
@@ -16,7 +31,7 @@ export default function BookingsDataTable({ bookings = [], onRefresh }) {
             <th className="p-3">Code / Source</th>
             <th className="p-3">Guest</th>
             <th className="p-3">Dates</th>
-            <th className="p-3">Rooms</th>
+            <th className="p-3">Room &amp; Units</th>
             <th className="p-3">Tariff / Due</th>
             <th className="p-3">Status</th>
           </tr>
@@ -35,7 +50,12 @@ export default function BookingsDataTable({ bookings = [], onRefresh }) {
               <td className="p-3 text-xs">
                 {formatReadableDate(b.checkIn)} → {formatReadableDate(b.checkOut)}
               </td>
-              <td className="p-3 text-xs">{b.roomsBooked} Rm ({b.adults} Ad)</td>
+              <td className="p-3 text-xs">
+                <p className="font-medium text-[#1F2421]">
+                  {b.roomsBooked} Rm ({b.adults} Ad)
+                </p>
+                {getRoomBadge(b.room?.name)}
+              </td>
               <td className="p-3 text-xs">
                 <p>{formatINR(b.totalAmount)}</p>
                 <p className="text-[#C67D3B]">Due: {formatINR(b.balanceDue)}</p>

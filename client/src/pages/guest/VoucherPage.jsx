@@ -64,7 +64,12 @@ export default function VoucherPage() {
             </div>
             <div>
               <span className="text-xs text-[#525B56] uppercase">Accommodation</span>
-              <p>{booking.roomsBooked} Room(s) • {booking.adults} Adults</p>
+              <p className="font-medium text-[#1B3B2B]">
+                {booking.room?.name || 'Deluxe Garden-View Room'}
+              </p>
+              <p className="text-xs text-[#525B56]">
+                {booking.roomsBooked} Room(s) • {booking.adults} Adults
+              </p>
             </div>
           </div>
 

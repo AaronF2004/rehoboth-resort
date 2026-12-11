@@ -8,7 +8,10 @@ export default function RoomSelectionCard({ room, roomsRequested, onSelect }) {
     <div className="grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E6DFD3] overflow-hidden shadow-sm">
       <div className="lg:col-span-5">
         <img
-          src={room.images?.[0] || 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80'}
+          src={
+            room.images?.[0] ||
+            'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1000&q=80'
+          }
           alt={room.name}
           className="h-64 lg:h-full w-full object-cover"
         />
@@ -23,7 +26,9 @@ export default function RoomSelectionCard({ room, roomsRequested, onSelect }) {
                 canBook ? 'bg-[#1B3B2B]/10 text-[#1B3B2B]' : 'bg-red-100 text-red-700'
               }`}
             >
-              {room.availableUnits > 0 ? `${room.availableUnits} of ${room.totalUnits} Rooms Left` : 'Sold Out'}
+              {room.availableUnits > 0
+                ? `${room.availableUnits} of ${room.totalUnits} Rooms Left`
+                : 'Sold Out'}
             </span>
           </div>
 
@@ -32,7 +37,8 @@ export default function RoomSelectionCard({ room, roomsRequested, onSelect }) {
 
           <div className="mt-4 flex items-center gap-4 text-xs text-[#1F2421]">
             <span className="flex items-center gap-1.5">
-              <Users className="h-4 w-4 text-[#C67D3B]" /> Up to {room.maxAdults} Adults + {room.maxExtraBeds} Extra Beds per room
+              <Users className="h-4 w-4 text-[#C67D3B]" /> Up to {room.maxAdults} Adults +{' '}
+              {room.maxExtraBeds} Extra Beds per room
             </span>
           </div>
 
@@ -54,7 +60,9 @@ export default function RoomSelectionCard({ room, roomsRequested, onSelect }) {
               {formatINR(room.fare?.totalAmount || room.pricePerNight)}
             </p>
             {room.fare?.groupDiscount > 0 && (
-              <p className="text-xs text-[#1B3B2B]">Includes 8% Group Buyout Savings (-{formatINR(room.fare.groupDiscount)})</p>
+              <p className="text-xs text-[#1B3B2B]">
+                Includes 8% Group Stay Savings (-{formatINR(room.fare.groupDiscount)})
+              </p>
             )}
           </div>
 

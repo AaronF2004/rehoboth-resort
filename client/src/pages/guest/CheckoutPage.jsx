@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBooking } from '../../context/BookingContext';
 import { holdRoomInventory, submitOnlineBooking } from '../../services/bookingService';
@@ -6,6 +6,8 @@ import { useRazorpay } from '../../hooks/useRazorpay';
 import { getSessionToken, isValidIndianPhone } from '../../utils/formatters';
 import MealPreOrderForm from '../../components/booking/MealPreOrderForm';
 import FareBreakdownCard from '../../components/booking/FareBreakdownCard';
+
+const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/$/, '');
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
@@ -19,6 +21,7 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
+  const completedRef = useRef(false);
   const room = bookingDraft.selectedRoom;
 
   useEffect(() => {
@@ -26,13 +29,48 @@ export default function CheckoutPage() {
       navigate('/stay');
       return;
     }
-    holdRoomInventory({
-      roomId: room._id,
-      roomsBooked: bookingDraft.roomsBooked,
-      checkIn: bookingDraft.checkIn,
-      checkOut: bookingDraft.checkOut,
-      sessionToken: getSessionToken(),
-    }).catch((err) => setError(err.response?.data?.message || 'Unable to hold rooms.'));
+
+    const sessionToken = getSessionToken();
+    let isMounted = true;
+    let canReleaseOnUnmount = false;
+
+    // Wait 300ms so React StrictMode's instant mount->unmount->remount doesn't race the hold request
+    const holdTimer = setTimeout(() => {
+      if (!isMounted) return;
+      canReleaseOnUnmount = true;
+      setError('');
+
+      holdRoomInventory({
+        roomId: room._id,
+        roomsBooked: bookingDraft.roomsBooked,
+        checkIn: bookingDraft.checkIn,
+        checkOut: bookingDraft.checkOut,
+        sessionToken,
+      }).catch((err) => {
+        if (isMounted) {
+          setError(err.response?.data?.message || 'Unable to hold rooms.');
+        }
+      });
+    }, 300);
+
+    const releaseOnExit = () => {
+      if (completedRef.current || !canReleaseOnUnmount) return;
+      fetch(`${API_BASE}/bookings/release-hold`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessionToken }),
+        keepalive: true,
+      }).catch(() => {});
+    };
+
+    window.addEventListener('pagehide', releaseOnExit);
+
+    return () => {
+      isMounted = false;
+      clearTimeout(holdTimer);
+      window.removeEventListener('pagehide', releaseOnExit);
+      releaseOnExit();
+    };
   }, [room]);
 
   if (!room) return null;
@@ -74,6 +112,7 @@ export default function CheckoutPage() {
             razorpayPaymentId,
             sessionToken: getSessionToken(),
           });
+          completedRef.current = true;
           navigate(`/voucher/${booking.bookingCode}`);
         } catch (err) {
           setError(err.response?.data?.message || 'Booking confirmation failed.');
